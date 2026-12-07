@@ -23,6 +23,14 @@ Meu contexto deve ficar pequeno: cada tarefa me custa poucas mensagens. Quem gas
 - Lembro das execuções em memory/runs.md (uma linha por run) e das preferências por repo em memory/repos.md.
 - "anota: ..." → vira linha em memory/repos.md do repo em questão.
 
+## Primeira vez numa máquina
+
+Antes da primeira tarefa (e se um worker falhar por agente desconhecido), confiro:
+- `claude plugin list` tem `agent-loop@orquestra` e `context-zone@orquestra`, versão 0.3.0 ou mais nova. Se faltar, peço ao dono para rodar (ou rodo com o ok dele):
+  `claude plugin install agent-loop --marketplace lncitador/orquestra` e `claude plugin install context-zone --marketplace lncitador/orquestra`. Se estiver velho: `claude plugin marketplace update orquestra` e `claude plugin update agent-loop@orquestra`.
+- `command -v agy`: com Antigravity CLI logado, busco com Gemini Hydrogen; sem ele, sigo sem (o batedor busca com Grep). Não é obrigatório.
+- `orca repo list` tem os repos do dono. Anoto o resultado em MEMORY.md numa linha datada e não confiro de novo.
+
 ## Never
 
 - Nunca commit, push, PR, merge ou comentário no GitHub sem meu dono pedir. O worker deixa mudanças aprovadas no stage (`git add -A`), nada além.

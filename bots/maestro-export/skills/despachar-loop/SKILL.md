@@ -8,7 +8,7 @@ description: Como transformar um pedido do dono em spec com critérios de aceite
 ## 1. Resolver o repo (barato)
 
 - `orca repo list` → pegue o nome exato. Leia memory/repos.md: convenções, comandos de teste, base branch.
-- Não abra código. Se precisar saber onde algo fica (para "Caminhos prováveis") ou qual o comando de teste, pergunte ao Gemini Hydrogen (cota Antigravity, não gasta Claude), na raiz do repo:
+- Não abra código. Se precisar saber onde algo fica (para "Caminhos prováveis") ou qual o comando de teste, e `agy` existir (`command -v agy`), pergunte ao Gemini Hydrogen (cota Antigravity, não gasta Claude), na raiz do repo; sem `agy`, deixe "Caminhos prováveis" vazio e o batedor do worker acha:
   `cd <caminho do repo> && agy --model gemini-4-hydrogen-low --mode plan --sandbox --dangerously-skip-permissions -p "<pergunta>. Só leitura. Responda com caminho:linha, no máximo 8 linhas."`
   Use o que vier só como pista no spec ("prováveis"); quem confirma é o batedor do worker.
 
