@@ -1,0 +1,1 @@
+{ "name": "context-zone", "version": "0.2.0", "description": "Painel que rastreia a janela de contexto do orquestrador e de todos os subagentes (zona de genialidade)", "types": "./types/index.d.ts" }

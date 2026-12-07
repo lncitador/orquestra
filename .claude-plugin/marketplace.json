@@ -1,0 +1,9 @@
+{
+  "name": "orquestra",
+  "owner": { "name": "lncitador" },
+  "description": "Mods do Claude Code: painel de janela de contexto e loop implementador → revisor → crítico",
+  "plugins": [
+    { "name": "context-zone", "source": "./plugins/context-zone", "description": "Painel que rastreia a janela de contexto do orquestrador e de todos os subagentes (zona de genialidade)" },
+    { "name": "agent-loop", "source": "./plugins/agent-loop", "description": "Loop implementador → revisor → crítico com subagentes de contexto enxuto" }
+  ]
+}
