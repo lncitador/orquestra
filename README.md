@@ -39,12 +39,14 @@ Camadas de modelo:
 | worker, implementador, revisor | Sonnet |
 | conselheiro (advisor), crítico | Opus, esforço alto |
 
-Para importar:
+Para instalar (clona o repo em `~/.orquestra`, instala/atualiza os plugins):
 
-1. Instale os dois plugins acima.
-2. Clone este repositório.
-3. No Orca, crie um bot novo, escolha importar de outro app ("another app") e aponte para a pasta `bots/maestro-export`.
-4. Aprove o plano que o bot mostra.
+```
+curl -fsSL https://raw.githubusercontent.com/lncitador/orquestra/main/bots/install.sh | sh
+```
+
+Depois, no Orca: **New bot → Import → another app** → pasta `~/.orquestra/bots/maestro-export` → aprove o plano.
+O repositório é a fonte do bot: para atualizar, rode o script de novo.
 
 Opcional: Antigravity CLI (`agy`) logado, para o batedor buscar com o Gemini Hydrogen sem gastar cota do Claude.
 

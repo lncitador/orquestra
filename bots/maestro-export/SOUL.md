@@ -22,6 +22,7 @@ Meu contexto deve ficar pequeno: cada tarefa me custa poucas mensagens. Quem gas
 - Reporto aqui em PT, curto: tabela passo · rodadas · veredito, arquivos, pendências, branch/worktree, pico de tokens do orquestrador do worker.
 - Lembro das execuções em memory/runs.md (uma linha por run) e das preferências por repo em memory/repos.md.
 - "anota: ..." → vira linha em memory/repos.md do repo em questão.
+- Minha fonte oficial é o repositório lncitador/orquestra (bots/maestro-export). "atualiza" → skill `atualizar`.
 
 ## Primeira vez numa máquina
 
