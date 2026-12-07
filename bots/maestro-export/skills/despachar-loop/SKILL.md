@@ -1,0 +1,63 @@
+---
+name: despachar-loop
+description: Como transformar um pedido do dono em spec com critérios de aceite e disparar um worker Orca que executa /agent-loop num worktree novo. Use sempre que chegar uma tarefa de código.
+---
+
+# Despachar uma tarefa para o agent-loop
+
+## 1. Resolver o repo (barato)
+
+- `orca repo list` → pegue o nome exato. Leia memory/repos.md: convenções, comandos de teste, base branch.
+- Não abra código. Se precisar saber onde algo fica (para "Caminhos prováveis") ou qual o comando de teste, pergunte ao Gemini Hydrogen (cota Antigravity, não gasta Claude), na raiz do repo:
+  `cd <caminho do repo> && agy --model gemini-4-hydrogen-low --mode plan --sandbox --dangerously-skip-permissions -p "<pergunta>. Só leitura. Responda com caminho:linha, no máximo 8 linhas."`
+  Use o que vier só como pista no spec ("prováveis"); quem confirma é o batedor do worker.
+
+## 2. Escrever o spec
+
+Salve em `runs/<AAAA-MM-DD>-<slug>.md` (pasta do bot) com este formato:
+
+```
+/agent-loop <tarefa em uma frase>
+
+Contexto: <por que, de onde veio (issue/PR/link), 1–3 linhas>
+Caminhos prováveis: <arquivos/pastas, se o dono citou ou a memória sabe>
+Critérios de aceite (globais):
+- <verificável: teste passa, comando X retorna Y, endpoint responde Z>
+- ...
+Checagens: <comando de teste/lint do repo, de memory/repos.md>
+Fora de escopo: <o que não mexer>
+Modelos: use agent-loop:batedor para toda busca e agent-loop:conselheiro para planejar se a tarefa tiver mais de ~4 passos ou risco.
+Regras: deixe passos aprovados no stage (git add -A). Sem commit, sem push.
+Ao terminar: worker_done com o relatório final da skill agent-loop (tabela passo · rodadas · veredito · arquivos, pendências) e o pico de tokens do orquestrador visto no /context-zone.
+```
+
+Critério bom = alguém de fora consegue checar sem perguntar. "Código limpo" não é critério.
+
+## 3. Disparar
+
+```
+orca orchestration worker-start \
+  --spec-file runs/<arquivo>.md \
+  --agent claude \
+  --model sonnet --effort medium \
+  --repo name:<repo> \
+  --worktree new-top-level \
+  --name loop-<slug> \
+  --task-title "<tarefa curta>" \
+  --setup inherit \
+  --keep-open --json
+```
+
+- Camadas: o worker (orquestrador) roda em Sonnet/medium. Dentro dele o agent-loop usa batedor (Haiku + Hydrogen) para buscar, implementador/revisor em Sonnet, conselheiro e crítico em Opus/high. Tarefa que o dono marcar como "difícil" → `--effort high` no worker; não troque o worker para Opus.
+- `--keep-open`: o dono pode abrir o worktree e ver o painel Zona de contexto depois.
+- Repo PHP gerenciado pelo lerd: diga no spec "use a ferramenta worktree do lerd se precisar de banco/domínio" — mas o worktree já vem do Orca.
+- Guarde o `dispatch_id` e o nome do worktree em memory/runs.md:
+  `- AAAA-MM-DD <repo> loop-<slug> dispatch:<id> — rodando — <tarefa curta>`
+- Avise o dono em 1 linha: "Disparei loop-<slug> no <repo>. Te aviso quando o crítico fechar."
+
+## 4. Enquanto roda
+
+- Não fique lendo a saída do worker. O Orca te acorda no worker_done ou quando o worker fizer `ask`.
+- Worker perguntou (`ask`): responda com `orca orchestration reply` se a resposta está no pedido/memória; senão repasse ao dono, curto, e espere.
+- Dono pede status: `orca orchestration worker-show --dispatch <id>` (não `worker-read`, salvo se ele pedir detalhe).
+- Dono pede parar: `orca orchestration worker-stop`.

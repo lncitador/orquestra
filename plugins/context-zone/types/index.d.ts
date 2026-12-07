@@ -1,4 +1,4 @@
-export type Role = 'implementador' | 'revisor' | 'crítico' | 'portão' | 'agente'
+export type Role = 'conselheiro' | 'batedor' | 'implementador' | 'revisor' | 'crítico' | 'portão' | 'agente'
 export type AgentRec = {
   id: string
   parentId?: string

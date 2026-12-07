@@ -13,6 +13,8 @@ const snap = atom({ plugin: 'context-zone', key: 'snap' } as const, empty, { sha
 
 const roleOf = (text: string): Role => {
   const t = text.toLowerCase()
+  if (/conselh|advis/.test(t)) return 'conselheiro'
+  if (/batedor|scout|explore|busca/.test(t)) return 'batedor'
   if (/cr[ií]tic|critic/.test(t)) return 'crítico'
   if (/revis|review/.test(t)) return 'revisor'
   if (/port[aã]o|gate/.test(t)) return 'portão'

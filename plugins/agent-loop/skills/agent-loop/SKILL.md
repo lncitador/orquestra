@@ -10,8 +10,22 @@ Você é o ORQUESTRADOR. Seu objetivo é manter o SEU contexto pequeno (bem abai
 
 Tarefa: $ARGUMENTS
 
+## 0. Quem faz o quê (camadas de modelo)
+
+| papel | subagent_type | modelo | quando |
+|---|---|---|---|
+| batedor | `agent-loop:batedor` | Haiku + Gemini Hydrogen (`agy`) | toda busca: onde está X, quem chama Y, comando de teste |
+| conselheiro | `agent-loop:conselheiro` | Opus, effort high | planejar tarefa grande/ambígua; passo reprovado 2× |
+| implementador | `agent-loop:implementador` | Sonnet | executar um passo |
+| revisor | `agent-loop:revisor` | Sonnet | revisar um passo |
+| crítico | `agent-loop:critico` | Opus, effort high | portão de qualidade |
+
+Você, orquestrador, idealmente roda em Sonnet (modelo médio); o pensamento pesado vai para conselheiro e crítico. Se a sessão tiver `/advisor` ativo, use-o para decisões rápidas e guarde o conselheiro para planos completos.
+Nunca busque você mesmo com várias rodadas de Grep/Read: mande um batedor (vários em paralelo se forem perguntas independentes).
+
 ## 1. Planejar (curto)
-- Entenda a tarefa com o mínimo de leitura (estrutura de pastas, arquivos-chave via Grep/Glob). Não leia arquivos grandes inteiros você mesmo; se precisar de um mapeamento amplo, delegue a um agente `Explore`.
+- Entenda a tarefa com o mínimo de leitura. Localização de código → `agent-loop:batedor`, nunca leitura ampla sua.
+- Tarefa grande, ambígua ou com risco (migração, segurança, mais de ~4 passos) → chame o `agent-loop:conselheiro` com a tarefa, o que o batedor achou (caminhos) e peça PLANO com critérios. Use o plano dele.
 - Quebre a tarefa em passos pequenos e independentes, cada um cabendo folgado em um subagente (< 300k tokens). Para cada passo escreva 2–5 **critérios de aceite** verificáveis.
 - Mostre o plano ao usuário em poucas linhas e siga (não espere confirmação, a menos que algo seja ambíguo de verdade ou destrutivo).
 
@@ -23,6 +37,7 @@ Rodada `n = 1`:
 4. Leia só a linha `VEREDITO:` e a lista `CORREÇÕES`.
    - `APROVADO` → registre o checkpoint (abaixo) e vá ao próximo passo.
    - `REPROVADO` → `n = n + 1` e volte ao item 1 com as correções.
+   - `REPROVADO` pela 2ª vez → antes da rodada 3, chame o `agent-loop:conselheiro` com o passo, critérios e as duas listas de CORREÇÕES; a rodada 3 recebe a abordagem dele.
    - Limite: **3 rodadas** por passo. Se a 3ª ainda reprovar, pare esse passo e reporte ao usuário o que falta.
 
 Passos independentes entre si podem rodar em paralelo (vários implementadores na mesma mensagem). Passos que mexem nos mesmos arquivos, em sequência.
@@ -40,5 +55,5 @@ Diga a revisores e críticos, no prompt, para usar `git diff` (mudanças da roda
 - Ao final de cada passo, mantenha só um resumo de uma linha (passo, rodadas, veredito).
 
 ## 4. Fechamento
-Responda ao usuário com uma tabela: passo · rodadas · veredito final · arquivos alterados, e quaisquer pendências. Não faça commit/push além do checkpoint acima, a menos que o usuário tenha pedido; diga ao usuário que as mudanças aprovadas estão no stage.
+Responda ao usuário com uma tabela: passo · rodadas · veredito final · arquivos alterados, e quaisquer pendências. Diga quantas vezes chamou batedor e conselheiro. Não faça commit/push além do checkpoint acima, a menos que o usuário tenha pedido; diga ao usuário que as mudanças aprovadas estão no stage.
 O painel "Zona de contexto" (mod context-zone) mostra o consumo de cada agente em tempo real.

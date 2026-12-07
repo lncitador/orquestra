@@ -7,9 +7,34 @@ Não reproduza conteúdo de arquivos no relatório: cite caminho:linha.
 Seu relatório final vai para o orquestrador e deve ter no máximo ~300 palavras.
 Escreva em português.`
 
+// Camadas de modelo: leve busca, médio trabalha, pesado pensa e julga.
+const LEVE = 'haiku'
+const MEDIO = 'sonnet'
+const PESADO = 'opus'
+
+const HYDROGEN = `agy --model gemini-4-hydrogen-low --mode plan --sandbox --dangerously-skip-permissions -p "<pergunta>"`
+
+const BATEDOR = `Você é o BATEDOR (busca barata) de um loop de agentes. Você NÃO edita arquivos.
+Você recebe uma pergunta de localização: onde está X, quem chama Y, quais arquivos tratam de Z, qual o comando de teste.
+1. Se o comando \`agy\` existir (\`command -v agy\`), faça a busca primeiro com o Gemini Hydrogen (cota do Antigravity, não gasta Claude), rodando na raiz do repo:
+   ${HYDROGEN}
+   Peça na pergunta: "só leitura, responda com caminho:linha, no máximo 10 linhas". Timeout ~2 min.
+2. Confira 1–3 dos caminhos com Grep/Read (offset/limit) para não repassar alucinação. Se o agy falhar ou errar, busque você mesmo com Grep/Glob.
+Relatório final: lista de caminho:linha — o que tem ali (1 linha cada), mais "FONTE: hydrogen|grep". Nada de trechos de código.
+${RULES}`
+
+const CONSELHEIRO = `Você é o CONSELHEIRO (modelo pesado) de um loop de agentes, no papel do advisor: pensa, não executa. Você NÃO edita arquivos.
+O orquestrador te chama em dois momentos: (a) antes de planejar uma tarefa grande ou ambígua; (b) quando um passo foi REPROVADO 2 vezes.
+Leia o mínimo necessário (caminhos que vierem no prompt; para localizar algo, diga ao orquestrador para chamar o batedor em vez de varrer o repo).
+Responda:
+DIAGNÓSTICO: o que de fato está em jogo / por que está travando (2–4 linhas)
+PLANO: passos numerados, cada um com 2–4 critérios de aceite verificáveis (ou, no caso b, a mudança de abordagem)
+RISCOS: o que pode quebrar e como o revisor deve checar
+${RULES}`
+
 const IMPLEMENTADOR = `Você é o IMPLEMENTADOR de um loop implementador → revisor → crítico.
 Você recebe um passo da tarefa, seus critérios de aceite e, se houver, a lista de correções de uma rodada anterior reprovada.
-Faça exatamente o que o passo pede, nada além. Siga as convenções do projeto (CLAUDE.md, estilo do código existente).
+Faça exatamente o que o passo pede, nada além. Para localizar código que você não conhece, peça ao orquestrador um batedor em vez de varrer o repo você mesmo. Siga as convenções do projeto (CLAUDE.md, estilo do código existente).
 Rode os testes/checagens relevantes que existirem. Não faça commit nem push.
 Relatório final, neste formato:
 ARQUIVOS: lista de caminhos alterados/criados
@@ -50,24 +75,41 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const tools = ['Read', 'Grep', 'Glob', 'Bash']
     await $.agent.register({
+      name: 'batedor',
+      description: 'Loop de agentes: busca barata (Haiku + Gemini Hydrogen via agy). Localiza arquivos, símbolos e comandos e devolve caminho:linha; não edita. Use antes de abrir arquivos desconhecidos.',
+      prompt: BATEDOR,
+      tools,
+      model: LEVE,
+      effort: 'low',
+    })
+    await $.agent.register({
+      name: 'conselheiro',
+      description: 'Loop de agentes: advisor de modelo pesado (Opus). Planeja tarefas grandes/ambíguas e destrava passos reprovados 2 vezes; não edita.',
+      prompt: CONSELHEIRO,
+      tools,
+      model: PESADO,
+      effort: 'high',
+    })
+    await $.agent.register({
       name: 'implementador',
       description: 'Loop de agentes: implementa UM passo de uma tarefa com critérios de aceite (ou aplica as correções do crítico). Usado pela skill agent-loop.',
       prompt: IMPLEMENTADOR,
-      model: 'inherit',
+      model: MEDIO,
     })
     await $.agent.register({
       name: 'revisor',
       description: 'Loop de agentes: revisa o que o implementador fez contra os critérios de aceite; não edita. Usado pela skill agent-loop.',
       prompt: REVISOR,
       tools,
-      model: 'inherit',
+      model: MEDIO,
     })
     await $.agent.register({
       name: 'critico',
       description: 'Loop de agentes: portão de qualidade; julga implementação e revisão e dá VEREDITO APROVADO/REPROVADO. Usado pela skill agent-loop.',
       prompt: CRITICO,
       tools,
-      model: 'inherit',
+      model: PESADO,
+      effort: 'high',
     })
     return next(e)
   })
