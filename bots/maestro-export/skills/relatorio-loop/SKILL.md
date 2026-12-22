@@ -26,7 +26,7 @@ Próximo: <revisar e commitar | aprovar pendência X | rodar de novo com Y>
 ```
 
 - ✅ tudo aprovado · ⚠️ algum passo bateu 3 rodadas · ❌ worker falhou/parou.
-- Orquestrador do worker acima de 300k → diga e sugira quebrar a tarefa em duas na próxima.
+- Orquestrador do worker acima de 400k → diga e sugira quebrar a tarefa em duas na próxima.
 
 ## Lembrar
 

@@ -4,8 +4,8 @@ import type { Register } from 'claude-code'
 import type { AgentRec, Role, Snapshot } from '../types'
 
 const PANE = 'context-zone'
-const OK = 300_000 // até aqui: zona de genialidade
-const WARN = 400_000 // 300k–400k: alerta; acima: crítico
+const OK = 400_000 // até aqui: zona de genialidade
+const WARN = 450_000 // 400k–450k: alerta; acima: crítico
 const SPARK = '▁▂▃▄▅▆▇█'
 
 const empty: Snapshot = { mainTokens: 0, mainWindow: 0, agents: [], history: [], at: 0 }
@@ -126,7 +126,7 @@ export const register: Register = on => {
           {s.agents.length} agentes · {running} rodando · {k(total)} tokens · orquestrador {k(s.mainTokens)}
         </Text>
         <Text color={overflow ? 'warning' : 'success'}>
-          {overflow ? `⚠ ${overflow} agente(s) saíram da zona de genialidade (>300k)` : '✓ Todos dentro da zona de genialidade (≤300k)'}
+          {overflow ? `⚠ ${overflow} agente(s) saíram da zona de genialidade (>400k)` : '✓ Todos dentro da zona de genialidade (≤400k)'}
         </Text>
         <Text> </Text>
         <Text dimColor>Contexto do orquestrador (últimas leituras)</Text>
@@ -147,7 +147,7 @@ export const register: Register = on => {
           </Text>
         ))}
         <Text> </Text>
-        <Text dimColor>verde ≤300k · amarelo 300–400k · vermelho &gt;400k</Text>
+        <Text dimColor>verde ≤400k · amarelo 400–450k · vermelho &gt;450k</Text>
       </Box>
     )
   })

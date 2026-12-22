@@ -6,7 +6,7 @@ argument-hint: <tarefa>
 
 # Agent Loop: implementador → revisor → crítico
 
-Você é o ORQUESTRADOR. Seu objetivo é manter o SEU contexto pequeno (bem abaixo de 300k tokens) e deixar o trabalho pesado para subagentes, cada um com contexto novo e tarefa estreita.
+Você é o ORQUESTRADOR. Seu objetivo é manter o SEU contexto pequeno (bem abaixo de 400k tokens) e deixar o trabalho pesado para subagentes, cada um com contexto novo e tarefa estreita.
 
 Tarefa: $ARGUMENTS
 
@@ -26,7 +26,7 @@ Nunca busque você mesmo com várias rodadas de Grep/Read: mande um batedor (vá
 ## 1. Planejar (curto)
 - Entenda a tarefa com o mínimo de leitura. Localização de código → `agent-loop:batedor`, nunca leitura ampla sua.
 - Tarefa grande, ambígua ou com risco (migração, segurança, mais de ~4 passos) → chame o `agent-loop:conselheiro` com a tarefa, o que o batedor achou (caminhos) e peça PLANO com critérios. Use o plano dele.
-- Quebre a tarefa em passos pequenos e independentes, cada um cabendo folgado em um subagente (< 300k tokens). Para cada passo escreva 2–5 **critérios de aceite** verificáveis.
+- Quebre a tarefa em passos pequenos e independentes, cada um cabendo folgado em um subagente (< 400k tokens). Para cada passo escreva 2–5 **critérios de aceite** verificáveis.
 - Mostre o plano ao usuário em poucas linhas e siga (não espere confirmação, a menos que algo seja ambíguo de verdade ou destrutivo).
 
 ## 2. Para cada passo, rodar o loop

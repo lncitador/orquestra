@@ -2,7 +2,7 @@
 
 Marketplace de mods para o Claude Code com dois plugins que trabalham juntos:
 
-- **context-zone**: painel "Zona de contexto" ao lado do chat. Mostra quantos agentes existem e quantos estão rodando, os tokens totais e os do orquestrador, um gráfico do contexto do orquestrador e a árvore de delegação (subagentes dentro de subagentes), com uma barra de tokens por agente e o papel de cada um. Verde até 300k tokens (zona de genialidade), amarelo de 300k a 400k, vermelho acima de 400k. `/context-zone` reabre o painel e também escreve um resumo no chat, útil onde o app não mostra painéis.
+- **context-zone**: painel "Zona de contexto" ao lado do chat. Mostra quantos agentes existem e quantos estão rodando, os tokens totais e os do orquestrador, um gráfico do contexto do orquestrador e a árvore de delegação (subagentes dentro de subagentes), com uma barra de tokens por agente e o papel de cada um. Verde até 400k tokens (zona de genialidade), amarelo de 400k a 450k, vermelho acima de 450k. `/context-zone` reabre o painel e também escreve um resumo no chat, útil onde o app não mostra painéis.
 - **agent-loop**: os subagentes `batedor` (Haiku + Gemini Hydrogen via `agy`, busca), `conselheiro` (Opus, advisor/planos), `implementador` e `revisor` (Sonnet) e `critico` (Opus), e a skill `/agent-loop <tarefa>`. O orquestrador quebra a tarefa em passos com critérios de aceite. Cada passo passa por implementador → revisor → crítico; se o crítico reprovar, um implementador novo (com contexto limpo) recebe só a lista de correções. São no máximo 3 rodadas por passo. Em repositórios git, cada passo aprovado vai para o stage (`git add -A`, sem commit), para que revisor e crítico vejam com `git diff` só o que a rodada mudou.
 
 ## Instalação
