@@ -35,7 +35,7 @@ Critério bom = alguém de fora consegue checar sem perguntar. "Código limpo" n
 
 ## 3. Disparar
 
-Padrão é sempre Claude. Só se o dono disser que o Claude está sem cota: `--agent antigravity --model gemini-4-neon-high` (sem `--effort`), e o spec manda seguir `loop-antigravity.md` desta pasta em vez de `/agent-loop`.
+Padrão é sempre Claude. Só se o dono disser que o Claude está sem cota: `--agent antigravity --model gemini-helium-high` (sem `--effort`), e o spec manda seguir `loop-antigravity.md` desta pasta em vez de `/agent-loop`.
 
 ```
 orca orchestration worker-start \
@@ -64,7 +64,7 @@ Sem `agy` (`command -v agy`), pule esta seção. Sem worker Orca separado para i
 ```
 Revisão cruzada: UMA sessão, no fim, só sobre o diff.
 git diff --merge-base origin/<base> > review.diff
-agy --model gemini-4-neon-high --mode plan --sandbox -p 'Revisão cega, só leitura, sem comandos de terminal. Leia review.diff e os critérios: <critérios>. Abra outro arquivo só para confirmar uma falha suspeita. Liste falhas concretas (arquivo:linha, severidade) e termine com VEREDITO: APROVADO ou REPROVADO.'
+agy --model gemini-helium-high --mode plan --sandbox -p 'Revisão cega, só leitura, sem comandos de terminal. Leia review.diff e os critérios: <critérios>. Abra outro arquivo só para confirmar uma falha suspeita. Liste falhas concretas (arquivo:linha, severidade) e termine com VEREDITO: APROVADO ou REPROVADO.'
 Apague review.diff. Falha alta/média: corrija e confira com o crítico Claude. Segunda sessão agy só se houve falha alta, e só sobre o diff da correção.
 ```
 
